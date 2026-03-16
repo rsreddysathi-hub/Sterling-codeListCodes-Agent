@@ -1,0 +1,758 @@
+{
+  "name": "Sterling B2B Integrator - CodeListCodes API",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const validationData = $input.first().json;\n\nreturn {\n  json: {\n    output: validationData.message\n  }\n};"
+      },
+      "id": "bd842f99-3554-4aef-b304-d5174a91c093",
+      "name": "Format Validation Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2416,
+        2096
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const apiResponse = $input.first().json;\nconst originalRequest = $('Extract API Config').first().json;\n\nconst explanation = originalRequest.explanation || 'API call completed';\nconst method = originalRequest.method;\nconst endpoint = originalRequest.endpoint;\n\nlet message = `✅ ${explanation}\\n\\n`;\nmessage += `**Request:**\\n`;\nmessage += `- Method: ${method}\\n`;\nmessage += `- Endpoint: ${endpoint}\\n`;\n\nif (originalRequest.body && Object.keys(originalRequest.body).length > 0) {\n  message += `- Body: ${JSON.stringify(originalRequest.body, null, 2)}\\n`;\n}\n\nmessage += `\\n**Response:**\\n`;\nmessage += `\\`\\`\\`json\\n${JSON.stringify(apiResponse, null, 2)}\\n\\`\\`\\``;\n\nreturn {\n  json: {\n    output: message\n  }\n};"
+      },
+      "id": "ef3a1c76-df37-4d2b-922e-9692675fe0aa",
+      "name": "Format API Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        1648
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://api.dev01.apps.itz-a1ptvm.hub01-lb.techzone.ibm.com:443/B2BAPIs/svc{{ $json.endpoint }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "allowUnauthorizedCerts": true
+        }
+      },
+      "id": "4d8b39ce-9a00-466c-a171-22b081f59a2c",
+      "name": "Sterling API - PUT",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2416,
+        1952
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "fO8PTkJ8rgYWOCxy",
+          "name": "Sterling-API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.dev01.apps.itz-a1ptvm.hub01-lb.techzone.ibm.com:443/B2BAPIs/svc{{ $json.endpoint }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "allowUnauthorizedCerts": true,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "59fb9e74-9515-4e2f-8c9e-aaa1d74b2bee",
+      "name": "Sterling API - POST",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2416,
+        1760
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "fO8PTkJ8rgYWOCxy",
+          "name": "Sterling-API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "=https://api.dev01.apps.itz-a1ptvm.hub01-lb.techzone.ibm.com:443/B2BAPIs/svc{{ $json.endpoint }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "allowUnauthorizedCerts": true
+        }
+      },
+      "id": "6adbc165-00e1-418e-ae65-5777f26777ee",
+      "name": "Sterling API - DELETE",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2416,
+        1552
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "fO8PTkJ8rgYWOCxy",
+          "name": "Sterling-API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ Object.keys($json.queryParams || {}).length > 0 ? 'https://api.dev01.apps.itz-a1ptvm.hub01-lb.techzone.ibm.com:443/B2BAPIs/svc' + $json.endpoint + '?' + Object.entries($json.queryParams).map(([k,v]) => k + '=' + encodeURIComponent(v)).join('&') : 'https://api.dev01.apps.itz-a1ptvm.hub01-lb.techzone.ibm.com:443/B2BAPIs/svc' + $json.endpoint }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "allowUnauthorizedCerts": true
+        }
+      },
+      "id": "57d3bef0-627e-4c97-a37e-861222ba71b3",
+      "name": "Sterling API - GET",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2416,
+        1360
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "fO8PTkJ8rgYWOCxy",
+          "name": "Sterling-API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.validationError }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "validation_error"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.method }}",
+                    "rightValue": "GET",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "GET"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.method }}",
+                    "rightValue": "DELETE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "DELETE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.method }}",
+                    "rightValue": "POST",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "POST"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.method }}",
+                    "rightValue": "PUT",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "PUT"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8cc3ea7a-20f4-4c8d-85d5-c883c947385c",
+      "name": "Switch by HTTP Method",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        2208,
+        1552
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputData = $input.first().json;\nconst aiResponse = inputData.choices[0].message.content;\n\n// Debug: log the AI response\nconsole.log('AI Response:', aiResponse);\n\nlet apiConfig;\ntry {\n  // Clean the response - remove markdown, extra whitespace, and fix common JSON issues\n  let cleanResponse = aiResponse\n    .replace(/```json\\n?/g, '')\n    .replace(/```\\n?/g, '')\n    .trim();\n  \n  // Remove trailing commas before closing braces/brackets (common AI mistake)\n  cleanResponse = cleanResponse.replace(/,\\s*([}\\]])/g, '$1');\n  \n  // Try to extract JSON object\n  const jsonMatch = cleanResponse.match(/\\{[\\s\\S]*\\}/);\n  if (jsonMatch) {\n    apiConfig = JSON.parse(jsonMatch[0]);\n  } else {\n    apiConfig = JSON.parse(cleanResponse);\n  }\n} catch (error) {\n  return {\n    json: {\n      validationError: true,\n      message: \"😊 I'm having trouble understanding that. Let me help you get started!\\n\\n**What would you like to do?**\\n• View all codes: Just say 'show me all codes'\\n• Create a new code: Say 'I want to create a code'\\n• Update a code: Say 'update code [ID]'\\n• Delete a code: Say 'delete code [ID]'\\n\\nTry one of these, and I'll guide you through!\"\n    }\n  };\n}\n\nconsole.log('Parsed API Config:', JSON.stringify(apiConfig, null, 2));\n\nif (!apiConfig.method || !apiConfig.endpoint) {\n  return {\n    json: {\n      validationError: true,\n      message: \"🤔 I'm not sure what you'd like to do. Let me help!\\n\\n**Choose an action:**\\n📋 **View codes**: 'Show me all codes' or 'Get codes for TX_Test'\\n➕ **Create**: 'I want to create a new code'\\n✏️ **Update**: 'Update code ABC123'\\n🗑️ **Delete**: 'Delete code ABC123'\\n\\nWhat would you like to do?\"\n    }\n  };\n}\n\napiConfig.method = apiConfig.method.toUpperCase();\n\n// Handle CONVERSATION method - user needs guidance\nif (apiConfig.method === 'CONVERSATION') {\n  return {\n    json: {\n      validationError: true,\n      message: \"🔍 I need more information to help you!\\n\\n**💡 Tip:** If you don't know the code ID, try listing codes first:\\n• 'Show me all codes'\\n• 'Get codes from TX_DetermineConsumer'\\n• 'Search codes with sender test_prod1'\\n\\n**Then tell me:**\\n1. The code ID\\n2. What you want to do (update or delete)\\n\\n**Examples:**\\n• 'Update code ABC123: set text1 to NewValue'\\n• 'Delete code ABC123'\\n\\nWhat would you like to do?\"\n    }\n  };\n}\n\nif (!apiConfig.endpoint.startsWith('/')) {\n  apiConfig.endpoint = '/' + apiConfig.endpoint;\n}\n\n// Validate DELETE requires ID\nif (apiConfig.method === 'DELETE') {\n  apiConfig.body = null;\n  if (apiConfig.endpoint === '/codelistcodes/' || !apiConfig.endpoint.includes('/codelistcodes/')) {\n    return {\n      json: {\n        validationError: true,\n        message: \"🔍 To delete a code, I need to know which one!\\n\\n**💡 Tip:** If you don't know the code ID, try listing codes first:\\n• 'Show me all codes'\\n• 'Get codes from TX_DetermineConsumer'\\n• 'Search codes with sender test_prod1'\\n\\n**Then provide the code ID:**\\n• 'Delete code ABC123'\\n• 'Remove code XYZ789'\\n\\nWhat would you like to do?\"\n      }\n    };\n  }\n}\n\n// Validate PUT requires ID\nif (apiConfig.method === 'PUT') {\n  if (apiConfig.endpoint === '/codelistcodes/' || !apiConfig.endpoint.includes('/codelistcodes/')) {\n    return {\n      json: {\n        validationError: true,\n        message: \"🔍 To update a code, I need to know which one!\\n\\n**💡 Tip:** If you don't know the code ID, try listing codes first:\\n• 'Show me all codes'\\n• 'Get codes from TX_DetermineConsumer'\\n• 'Search codes with sender test_prod1'\\n\\n**Then tell me:**\\n1. The code ID\\n2. What you want to change\\n\\n**Example:**\\n'Update code ABC123: set text1 to NewValue, senderCode to S1, receiverCode to R1'\\n\\nWhat would you like to do?\"\n      }\n    };\n  }\n}\n\nif (apiConfig.method === 'GET') {\n  apiConfig.body = null;\n}\n\n// Clean queryParams - remove empty keys\nif (!apiConfig.queryParams || typeof apiConfig.queryParams !== 'object') {\n  apiConfig.queryParams = {};\n} else {\n  const cleanedParams = {};\n  for (const [key, value] of Object.entries(apiConfig.queryParams)) {\n    if (key && key.trim() !== '') {\n      cleanedParams[key] = value;\n    }\n  }\n  apiConfig.queryParams = cleanedParams;\n}\n\n// Validate POST body for Sterling B2B format with guided collection\nif (apiConfig.method === 'POST' && apiConfig.endpoint === '/codelistcodes/') {\n  if (!apiConfig.body || typeof apiConfig.body !== 'object') {\n    return {\n      json: {\n        validationError: true,\n        needsGuidedCollection: true,\n        message: \"✨ Great! Let's create a new code together.\\n\\n**Please provide ALL required information in one message:**\\n\\n📝 **Code list name** (e.g., TX_Test)\\n📄 **Description** (e.g., 'Customer type code')\\n📤 **Sender code** (e.g., 'Sender1')\\n📥 **Receiver code** (e.g., 'Receiver1')\\n\\n**Example:**\\n'Create code with codeListName TX_Test, description Test Code, senderCode S1, receiverCode R1'\"\n      }\n    };\n  }\n  \n  const missingFields = [];\n  const friendlyMissing = [];\n  \n  // Check CodeList - handle null, 'null' string, undefined, or empty\n  const hasCodeList = apiConfig.body.CodeList && \n                      apiConfig.body.CodeList !== null && \n                      apiConfig.body.CodeList !== 'null' && \n                      apiConfig.body.CodeList !== '';\n  \n  if (!hasCodeList) {\n    missingFields.push('codeListName');\n    friendlyMissing.push('📝 **Code list name** (e.g., TX_Test)');\n  }\n  \n  if (!apiConfig.body.codeSet || !Array.isArray(apiConfig.body.codeSet) || apiConfig.body.codeSet.length === 0) {\n    missingFields.push('codeSet data');\n    friendlyMissing.push('📄 **Description**');\n    friendlyMissing.push('📤 **Sender code**');\n    friendlyMissing.push('📥 **Receiver code**');\n  } else {\n    const codeSetItem = apiConfig.body.codeSet[0];\n    \n    if (!codeSetItem.description || codeSetItem.description === null || codeSetItem.description === '') {\n      missingFields.push('description');\n      friendlyMissing.push('📄 **Description** (e.g., \"Customer type code\")');\n    }\n    \n    if (!codeSetItem.senderCode || codeSetItem.senderCode === null || codeSetItem.senderCode === '') {\n      missingFields.push('senderCode');\n      friendlyMissing.push('📤 **Sender code** (e.g., \"Sender1\")');\n    }\n    \n    if (!codeSetItem.receiverCode || codeSetItem.receiverCode === null || codeSetItem.receiverCode === '') {\n      missingFields.push('receiverCode');\n      friendlyMissing.push('📥 **Receiver code** (e.g., \"Receiver1\")');\n    }\n  }\n  \n  if (missingFields.length > 0) {\n    return {\n      json: {\n        validationError: true,\n        needsGuidedCollection: true,\n        message: `❌ **Missing required fields:**\\n${friendlyMissing.join('\\n')}\\n\\n**Please provide ALL information in one message:**\\n\\n**Example:**\\n'Create code with codeListName TX_Test, description Test Code, senderCode S1, receiverCode R1'`\n      }\n    };\n  }\n}\n\n// Validate PUT body\nif (apiConfig.method === 'PUT') {\n  if (!apiConfig.body || typeof apiConfig.body !== 'object' || Object.keys(apiConfig.body).length === 0) {\n    return {\n      json: {\n        validationError: true,\n        message: \"✏️ To update a code, **tell me what you want to change**.\\n\\n**Example:**\\n'Set text1 to NewValue, senderCode to S1, receiverCode to R1'\\n\\nWhat would you like to update?\"\n      }\n    };\n  }\n}\n\nconsole.log('Final API Config:', JSON.stringify(apiConfig, null, 2));\n\nreturn {\n  json: apiConfig\n};"
+      },
+      "id": "f2c15f5a-5afb-4dac-bba3-bd48f0ee7bf5",
+      "name": "Extract API Config",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1984,
+        1552
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "362ac576-66af-4c39-9668-87eef3a6e141",
+      "name": "Parse API Config",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        1552
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "oQBtBcH1MgHvTO17",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const userMessage = $input.first().json.userMessage;\n\nconst requestBody = {\n  model: \"gpt-3.5-turbo\",\n  temperature: 0,\n  max_tokens: 800,\n  messages: [\n    {\n      role: \"system\",\n      content: \"Convert Sterling B2B codelist requests to JSON. Respond ONLY with valid JSON, no explanations.\\n\\nRULES:\\n- Extract ONLY values explicitly mentioned\\n- Missing fields = null (not string \\\"null\\\")\\n- For 'create a code' without details: all fields null\\n- For 'update a code' or 'delete a code' WITHOUT specific ID: return method=\\\"CONVERSATION\\\"\\n- For search: use queryParams\\n- When user mentions codeListName or code list, use 'listName' in queryParams\\n- For PUT: MUST extract actual ID from message, not literal \\\"ID\\\"\\n- For PUT: ONLY include fields user wants to change in body\\n\\nFormat: {\\\"method\\\":\\\"GET|POST|PUT|DELETE|CONVERSATION\\\",\\\"endpoint\\\":\\\"/codelistcodes/\\\",\\\"body\\\":null,\\\"queryParams\\\":{}}\\n\\nGET: body=null, queryParams for filters (_range always \\\"0-999\\\", listName, senderCode, receiverCode, text1-9)\\nPOST: body={\\\"CodeList\\\":\\\"name|||1\\\",\\\"codeSet\\\":[{fields}]}\\nPUT: endpoint=/codelistcodes/{ACTUAL_ID}, body={ONLY fields to change}\\nDELETE: endpoint=/codelistcodes/{ACTUAL_ID}, body=null\\nCONVERSATION: when user says \\\"update\\\" or \\\"delete\\\" without specific ID\\n\\nExamples:\\n\\n'get all codes' -> {\\\"method\\\":\\\"GET\\\",\\\"endpoint\\\":\\\"/codelistcodes/\\\",\\\"body\\\":null,\\\"queryParams\\\":{\\\"_range\\\":\\\"0-999\\\"}}\\n\\n'search sender ABC' -> {\\\"method\\\":\\\"GET\\\",\\\"endpoint\\\":\\\"/codelistcodes/\\\",\\\"body\\\":null,\\\"queryParams\\\":{\\\"_range\\\":\\\"0-999\\\",\\\"senderCode\\\":\\\"ABC\\\"}}\\n\\n'get codeListName TX_Test sender test_prod1' -> {\\\"method\\\":\\\"GET\\\",\\\"endpoint\\\":\\\"/codelistcodes/\\\",\\\"body\\\":null,\\\"queryParams\\\":{\\\"_range\\\":\\\"0-999\\\",\\\"listName\\\":\\\"TX_Test\\\",\\\"senderCode\\\":\\\"test_prod1\\\"}}\\n\\n'find receiver XYZ' -> {\\\"method\\\":\\\"GET\\\",\\\"endpoint\\\":\\\"/codelistcodes/\\\",\\\"body\\\":null,\\\"queryParams\\\":{\\\"_range\\\":\\\"0-999\\\",\\\"receiverCode\\\":\\\"XYZ\\\"}}\\n\\n'I want to create a code' -> {\\\"method\\\":\\\"POST\\\",\\\"endpoint\\\":\\\"/codelistcodes/\\\",\\\"body\\\":{\\\"CodeList\\\":null,\\\"codeSet\\\":[{\\\"description\\\":null,\\\"id\\\":null,\\\"receiverCode\\\":null,\\\"senderCode\\\":null,\\\"text1\\\":null,\\\"text2\\\":null,\\\"text3\\\":null,\\\"text4\\\":null,\\\"text5\\\":null,\\\"text6\\\":null,\\\"text7\\\":null,\\\"text8\\\":null,\\\"text9\\\":null}]},\\\"queryParams\\\":{}}\\n\\n'create code TX_Test, desc Test, sender S1, receiver R1' -> {\\\"method\\\":\\\"POST\\\",\\\"endpoint\\\":\\\"/codelistcodes/\\\",\\\"body\\\":{\\\"CodeList\\\":\\\"TX_Test|||1\\\",\\\"codeSet\\\":[{\\\"description\\\":\\\"Test\\\",\\\"id\\\":null,\\\"receiverCode\\\":\\\"R1\\\",\\\"senderCode\\\":\\\"S1\\\",\\\"text1\\\":null,\\\"text2\\\":null,\\\"text3\\\":null,\\\"text4\\\":null,\\\"text5\\\":null,\\\"text6\\\":null,\\\"text7\\\":null,\\\"text8\\\":null,\\\"text9\\\":null}]},\\\"queryParams\\\":{}}\\n\\n'update a code' -> {\\\"method\\\":\\\"CONVERSATION\\\",\\\"endpoint\\\":\\\"/codelistcodes/\\\",\\\"body\\\":null,\\\"queryParams\\\":{}}\\n\\n'update code' -> {\\\"method\\\":\\\"CONVERSATION\\\",\\\"endpoint\\\":\\\"/codelistcodes/\\\",\\\"body\\\":null,\\\"queryParams\\\":{}}\\n\\n'delete a code' -> {\\\"method\\\":\\\"CONVERSATION\\\",\\\"endpoint\\\":\\\"/codelistcodes/\\\",\\\"body\\\":null,\\\"queryParams\\\":{}}\\n\\n'update code ABC123 set text1 to NewValue' -> {\\\"method\\\":\\\"PUT\\\",\\\"endpoint\\\":\\\"/codelistcodes/ABC123\\\",\\\"body\\\":{\\\"text1\\\":\\\"NewValue\\\"},\\\"queryParams\\\":{}}\\n\\n'update code XYZ789: sender to S1, receiver to R1' -> {\\\"method\\\":\\\"PUT\\\",\\\"endpoint\\\":\\\"/codelistcodes/XYZ789\\\",\\\"body\\\":{\\\"senderCode\\\":\\\"S1\\\",\\\"receiverCode\\\":\\\"R1\\\"},\\\"queryParams\\\":{}}\\n\\n'delete code ABC123' -> {\\\"method\\\":\\\"DELETE\\\",\\\"endpoint\\\":\\\"/codelistcodes/ABC123\\\",\\\"body\\\":null,\\\"queryParams\\\":{}}\"\n    },\n    {\n      role: \"user\",\n      content: userMessage\n    }\n  ]\n};\n\nreturn {\n  json: requestBody\n};"
+      },
+      "id": "1525f89c-07fe-4767-b986-664c1c68bafe",
+      "name": "Build API Config Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1536,
+        1552
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputData = $input.first().json;\nconst aiResponse = inputData.choices[0].message.content;\n\nreturn {\n  json: {\n    output: aiResponse\n  }\n};"
+      },
+      "id": "f79bfd10-feb0-4ec0-892e-0861c68a0bd3",
+      "name": "Format Conversation Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1984,
+        1152
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "ab7a1875-6780-4b3f-aa68-3fea9cb13102",
+      "name": "Generate Conversation Response",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        1152
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "oQBtBcH1MgHvTO17",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const userMessage = $input.first().json.userMessage;\n\nconst requestBody = {\n  model: \"gpt-3.5-turbo\",\n  temperature: 0.7,\n  max_tokens: 600,\n  messages: [\n    {\n      role: \"system\",\n      content: \"You are a helpful assistant for Sterling B2B Integrator. You help users manage code list codes.\\n\\nYou can help with:\\n- Getting/listing code list codes\\n- Searching/filtering codes by sender, receiver, text fields, etc.\\n- Creating new code list codes\\n- Updating existing code list codes\\n- Deleting code list codes\\n\\nWhen users ask what you can do or how to use you, provide these example prompts:\\n\\n**Get all codes:**\\n'Get all code list codes'\\n'Show me all codes'\\n'List all code list entries'\\n\\n**Search/Filter codes:**\\n'Search codes with sender student_683a75262d_p'\\n'Find codes where receiver is ABC'\\n'Get codes with text1 value123'\\n'Show codes for codeListName TX_Test with sender S1'\\n'Find codes where text2 contains XYZ'\\n\\nYou can filter by:\\n- senderCode (sender)\\n- receiverCode (receiver)\\n- text1 through text9\\n- codeListName\\n- status\\n- userName\\n- versionNumber\\n\\n**Create a new code list entry:**\\n'Create a code list code with codeListName TX_DetermineConsumer, description MyDescription, senderCode Sender1, receiverCode Receiver1, text1 Value1'\\n\\nRequired fields for creation:\\n- codeListName (will be formatted as name|||1)\\n- description\\n- senderCode\\n- receiverCode\\n\\nOptional fields:\\n- text1 through text9 (any text fields you want to set)\\n\\nExample: 'Create code with codeListName TX_Test, description Test Entry, senderCode S1, receiverCode R1, text1 CustomValue, text2 AnotherValue'\\n\\n**Update a code (requires ID and fields to update):**\\n'Update code [ID]: set text1 to [value], senderCode to [sender], receiverCode to [receiver]'\\nExample: 'Update code ABC123: set text1 to Rama, senderCode to sender1, receiverCode to receiver1'\\n\\n**Delete a code (requires ID):**\\n'Delete code [ID]'\\nExample: 'Delete code ABC123'\\n\\nIMPORTANT: \\n- For creation, always include codeListName, description, senderCode, and receiverCode\\n- For updates, include the ID and the fields you want to change\\n- For deletion, include the ID\\n- For search/filter, specify the field and value you want to filter by\\n\\nBe friendly and provide these examples when asked.\"\n    },\n    {\n      role: \"user\",\n      content: userMessage\n    }\n  ]\n};\n\nreturn {\n  json: requestBody\n};"
+      },
+      "id": "dde98b8f-e8da-4618-a888-ac7e46c0bb7e",
+      "name": "Build Conversation Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1536,
+        1152
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.intent }}",
+                    "rightValue": "conversation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "conversation"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.intent }}",
+                    "rightValue": "api_call",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "api_call"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b8e31cdb-bc4d-4f9e-9382-4d34ba32bc17",
+      "name": "Route by Intent",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        1328,
+        1360
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputData = $input.first().json;\nconst aiResponse = inputData.choices[0].message.content;\n\nlet intent;\ntry {\n  const cleanResponse = aiResponse.replace(/```json\\n?/g, '').replace(/```\\n?/g, '').trim();\n  intent = JSON.parse(cleanResponse);\n} catch (error) {\n  // Default to conversation if parsing fails\n  intent = { intent: \"conversation\", reason: \"Parse error\" };\n}\n\n// Get original user message\nconst userMessage = $('When chat message received').first().json.chatInput;\n\nreturn {\n  json: {\n    intent: intent.intent,\n    reason: intent.reason,\n    userMessage: userMessage\n  }\n};"
+      },
+      "id": "d37646ae-e275-43a9-8d24-b6bcbbe85561",
+      "name": "Parse Intent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        1360
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "23510b3f-a02b-4173-a3bb-1bd6ee3d1d2f",
+      "name": "Classify Intent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        1360
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "oQBtBcH1MgHvTO17",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const userMessage = $input.first().json.chatInput;\n\nconst requestBody = {\n  model: \"gpt-3.5-turbo\",\n  temperature: 0,\n  max_tokens: 150,\n  messages: [\n    {\n      role: \"system\",\n      content: \"Classify user intent. Respond with ONLY a JSON object:\\n{\\\"intent\\\":\\\"conversation|api_call\\\",\\\"reason\\\":\\\"brief explanation\\\"}\\n\\nIntent types:\\n- conversation: Questions about capabilities, help, how-to, examples, greetings, what can you do, how do I, show me how\\n- api_call: Actual requests to perform operations with specific data (get codes, create code X, update code Y, delete code Z)\\n\\nKey distinction:\\n- 'How do I update?' = conversation (asking for help)\\n- 'Update code ABC' = api_call (actual request with data)\\n\\nExamples:\\nUser: 'What can you help with?' -> {\\\"intent\\\":\\\"conversation\\\",\\\"reason\\\":\\\"Help question\\\"}\\nUser: 'How do I update a code?' -> {\\\"intent\\\":\\\"conversation\\\",\\\"reason\\\":\\\"Asking for instructions\\\"}\\nUser: 'Show me examples' -> {\\\"intent\\\":\\\"conversation\\\",\\\"reason\\\":\\\"Requesting examples\\\"}\\nUser: 'Get all codes' -> {\\\"intent\\\":\\\"api_call\\\",\\\"reason\\\":\\\"Specific operation\\\"}\\nUser: 'Update code ABC123 set text1 to Rama' -> {\\\"intent\\\":\\\"api_call\\\",\\\"reason\\\":\\\"Actual update with data\\\"}\\nUser: 'Hello' -> {\\\"intent\\\":\\\"conversation\\\",\\\"reason\\\":\\\"Greeting\\\"}\\nUser: 'Create code TEST' -> {\\\"intent\\\":\\\"api_call\\\",\\\"reason\\\":\\\"Creation request\\\"}\"\n    },\n    {\n      role: \"user\",\n      content: `Classify: ${userMessage}`\n    }\n  ]\n};\n\nreturn {\n  json: requestBody\n};"
+      },
+      "id": "df2f3d79-4b53-49d7-9d9f-d9ec771f8d3c",
+      "name": "Build Intent Classification Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        656,
+        1360
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "db6fb001-f2d4-4448-a680-541d80ea0251",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        1360
+      ],
+      "webhookId": "sterling-chat"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Sterling API - PUT": {
+      "main": [
+        [
+          {
+            "node": "Format API Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sterling API - POST": {
+      "main": [
+        [
+          {
+            "node": "Format API Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sterling API - DELETE": {
+      "main": [
+        [
+          {
+            "node": "Format API Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sterling API - GET": {
+      "main": [
+        [
+          {
+            "node": "Format API Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch by HTTP Method": {
+      "main": [
+        [
+          {
+            "node": "Format Validation Error",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sterling API - GET",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sterling API - DELETE",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sterling API - POST",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sterling API - PUT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract API Config": {
+      "main": [
+        [
+          {
+            "node": "Switch by HTTP Method",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse API Config": {
+      "main": [
+        [
+          {
+            "node": "Extract API Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build API Config Request": {
+      "main": [
+        [
+          {
+            "node": "Parse API Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Conversation Response": {
+      "main": [
+        [
+          {
+            "node": "Format Conversation Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Conversation Request": {
+      "main": [
+        [
+          {
+            "node": "Generate Conversation Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Intent": {
+      "main": [
+        [
+          {
+            "node": "Build Conversation Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build API Config Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Intent": {
+      "main": [
+        [
+          {
+            "node": "Route by Intent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Intent": {
+      "main": [
+        [
+          {
+            "node": "Parse Intent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Intent Classification Request": {
+      "main": [
+        [
+          {
+            "node": "Classify Intent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Build Intent Classification Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "3f3bc62e-141c-4d88-a240-47e1ff95562c",
+  "meta": {
+    "instanceId": "0ebad0bbe6d7dd6ecc717f36b80d5994b6a098e66d3266e59c741e771caa5137"
+  },
+  "id": "1foqALO1IGpjmhjH",
+  "tags": []
+}
